@@ -14,12 +14,12 @@ public class GravacaoTarefaService {
     private final TarefaService tarefas;
     private final RecommendationService recomendacoes;
 
-    public TarefaResponseDTO criar(Tarefa tarefa, boolean gerarRecomendacao) {
-        return incluirRecomendacao(tarefas.toResponseDTO(tarefas.save(tarefa)), gerarRecomendacao);
+    public TarefaResponseDTO criar(Tarefa tarefa, Long colunaId, boolean gerarRecomendacao) {
+        return incluirRecomendacao(tarefas.toResponseDTO(tarefas.save(tarefa, colunaId)), gerarRecomendacao);
     }
 
-    public TarefaResponseDTO atualizar(Long id, Tarefa tarefa, boolean gerarRecomendacao) {
-        return incluirRecomendacao(tarefas.update(id, tarefa), gerarRecomendacao);
+    public TarefaResponseDTO atualizar(Long id, Tarefa tarefa, Long colunaId, boolean gerarRecomendacao) {
+        return incluirRecomendacao(tarefas.update(id, tarefa, colunaId), gerarRecomendacao);
     }
 
     private TarefaResponseDTO incluirRecomendacao(TarefaResponseDTO tarefa, boolean gerarRecomendacao) {
