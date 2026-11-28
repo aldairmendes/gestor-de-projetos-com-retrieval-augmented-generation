@@ -16,6 +16,7 @@ import com.mendes15.gestor_de_projetos_com_retrieval_augmented_generation.model.
 import com.mendes15.gestor_de_projetos_com_retrieval_augmented_generation.dto.TarefaRequestDTO;
 import com.mendes15.gestor_de_projetos_com_retrieval_augmented_generation.dto.TarefaResponseDTO;
 import com.mendes15.gestor_de_projetos_com_retrieval_augmented_generation.model.Tarefa;
+import com.mendes15.gestor_de_projetos_com_retrieval_augmented_generation.service.GravacaoTarefaService;
 import com.mendes15.gestor_de_projetos_com_retrieval_augmented_generation.service.TarefaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -35,6 +36,7 @@ import java.util.List;
 public class TarefaController {
 
     private final TarefaService tarefaService;
+    private final GravacaoTarefaService gravacaoTarefa;
 
     @PostMapping
     @Operation(summary = "Criar tarefa", description = "Exige permissão de gerente no projeto e participação na equipe do projeto informado. O projeto deve estar ativo.")
@@ -49,13 +51,11 @@ public class TarefaController {
             @ApiResponse(responseCode = "409", ref = "#/components/responses/Conflict")
     })
     public ResponseEntity<TarefaResponseDTO> criar(
+            @Parameter(description = "Gera e retorna uma recomendação de responsáveis para a tarefa criada.")
+            @RequestParam(defaultValue = "false") boolean gerarRecomendacao,
             @Valid @RequestBody TarefaRequestDTO request) {
 
-        Tarefa tarefa = toTask(request);
-        Tarefa tarefaSalva = tarefaService.save(tarefa);
-
-        TarefaResponseDTO response =
-                tarefaService.toResponseDTO(tarefaSalva);
+        TarefaResponseDTO response = gravacaoTarefa.criar(toTask(request), gerarRecomendacao);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -120,9 +120,11 @@ public class TarefaController {
     })
     public ResponseEntity<TarefaResponseDTO> update(
             @Parameter(description = "ID do tarefa", example = "1", required = true) @PathVariable Long id,
+            @Parameter(description = "Gera e retorna uma recomendação com os dados atualizados e a equipe de destino.")
+            @RequestParam(defaultValue = "false") boolean gerarRecomendacao,
             @Valid @RequestBody TarefaRequestDTO request) {
 
-        return ResponseEntity.ok(tarefaService.update(id, toTask(request)));
+        return ResponseEntity.ok(gravacaoTarefa.atualizar(id, toTask(request), gerarRecomendacao));
     }
 
     private Tarefa toTask(TarefaRequestDTO request) {

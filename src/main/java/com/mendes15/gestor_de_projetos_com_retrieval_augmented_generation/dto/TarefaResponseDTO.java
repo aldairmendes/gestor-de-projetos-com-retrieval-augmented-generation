@@ -2,6 +2,8 @@ package com.mendes15.gestor_de_projetos_com_retrieval_augmented_generation.dto;
 
 import com.mendes15.gestor_de_projetos_com_retrieval_augmented_generation.model.enums.PrioridadeTarefa;
 import com.mendes15.gestor_de_projetos_com_retrieval_augmented_generation.model.enums.StatusTarefa;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.mendes15.gestor_de_projetos_com_retrieval_augmented_generation.rag.RagDtos.Recomendacao;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -26,4 +28,7 @@ public class TarefaResponseDTO {
     private Integer complexidade;
     private java.time.LocalDate prazo;
     private Long responsavelId;
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Recomendacao recomendacao;
 }

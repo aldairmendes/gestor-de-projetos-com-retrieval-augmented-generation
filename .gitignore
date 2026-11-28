@@ -7,6 +7,7 @@
 .settings/
 .project
 .classpath
+/.qwen/
 
 # === Variáveis de Ambiente e Segredos ===
 .env
