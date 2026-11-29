@@ -83,10 +83,10 @@ Consulte as [permissões por papel e equipe](CONTROLE_DE_ACESSO.md) e o [roteiro
 | Rota | Operação | Query string | Corpo | Sucesso |
 | --- | --- | --- | --- | --- |
 | `GET /api/tarefas` | Listar minhas tarefas | — | — | 200 Lista de [TarefaResponseDTO](#tarefaresponsedto) |
-| `POST /api/tarefas` | Criar tarefa | — | [TarefaRequestDTO](#tarefarequestdto) | 201 [TarefaResponseDTO](#tarefaresponsedto) |
+| `POST /api/tarefas` | Criar tarefa | `gerarRecomendacao` (opcional) | [TarefaRequestDTO](#tarefarequestdto) | 201 [TarefaResponseDTO](#tarefaresponsedto) |
 | `GET /api/tarefas/projeto/{projetoId}` | Listar tarefas de um projeto | — | — | 200 Lista de [TarefaResponseDTO](#tarefaresponsedto) |
 | `GET /api/tarefas/{id}` | Consultar tarefa | — | — | 200 [TarefaResponseDTO](#tarefaresponsedto) |
-| `PUT /api/tarefas/{id}` | Atualizar ou transferir tarefa | — | [TarefaRequestDTO](#tarefarequestdto) | 200 [TarefaResponseDTO](#tarefaresponsedto) |
+| `PUT /api/tarefas/{id}` | Atualizar ou transferir tarefa | `gerarRecomendacao` (opcional) | [TarefaRequestDTO](#tarefarequestdto) | 200 [TarefaResponseDTO](#tarefaresponsedto) |
 | `DELETE /api/tarefas/{id}` | Excluir tarefa | — | — | 204 Sem corpo |
 | `GET /api/tarefas/{id}/historico` | Consultar histórico da tarefa | — | — | 200 Lista de [Historico](#historico) |
 | `PATCH /api/tarefas/{id}/status` | Atualizar status da tarefa | `novoStatus` | — | 200 [TarefaResponseDTO](#tarefaresponsedto) |
@@ -319,6 +319,7 @@ Cada tabela lista os campos JSON. A coluna **Obrigatório** se aplica ao envio d
 | `complexidade` | Inteiro | — | — |
 | `prazo` | Data ISO 8601 | — | — |
 | `responsavelId` | Inteiro | — | — |
+| `recomendacao` | [Recomendacao](#recomendacao) | — | Presente na resposta de gravação com `gerarRecomendacao=true`. |
 
 ### TeamMemberDTO
 
@@ -388,6 +389,12 @@ Envie a `POST /api/tarefas` com JWT de gerente da equipe. Use o ID retornado na 
   "prazo": "2026-12-01"
 }
 ```
+
+### Recomendar responsáveis ao salvar a tarefa
+
+Envie `POST /api/tarefas?gerarRecomendacao=true` para criar ou `PUT /api/tarefas/{id}?gerarRecomendacao=true` para editar, com o corpo normal de tarefa. A resposta inclui `recomendacao` com o ranking, as justificativas e o ID do registro. A edição usa os dados atualizados e, em uma transferência, considera a equipe do projeto de destino.
+
+A tarefa e a recomendação são gravadas na mesma transação. Se o modelo estiver indisponível, o ranking continua disponível com o contexto alternativo. A sugestão preserva o responsável informado na gravação. O gerente pode aceitar, ajustar ou recusar pelo endpoint de feedback existente. O padrão do parâmetro é `false`.
 
 ### Consultar o RAG
 

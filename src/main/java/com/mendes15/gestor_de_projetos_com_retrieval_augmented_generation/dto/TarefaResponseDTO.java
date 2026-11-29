@@ -2,6 +2,8 @@ package com.mendes15.gestor_de_projetos_com_retrieval_augmented_generation.dto;
 
 import com.mendes15.gestor_de_projetos_com_retrieval_augmented_generation.model.enums.PrioridadeTarefa;
 import com.mendes15.gestor_de_projetos_com_retrieval_augmented_generation.model.enums.StatusTarefa;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.mendes15.gestor_de_projetos_com_retrieval_augmented_generation.rag.RagDtos.Recomendacao;
 import java.time.LocalDate;
 import java.util.Date;
 import java.util.LinkedHashSet;
@@ -30,4 +32,7 @@ public class TarefaResponseDTO {
     private Long responsavelId;
     private Long colunaId;
     private Long quadroId;
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Recomendacao recomendacao;
 }

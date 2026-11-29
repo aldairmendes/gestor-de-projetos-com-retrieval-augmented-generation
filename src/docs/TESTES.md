@@ -27,6 +27,7 @@ Os testes de integração usam Spring Boot, MockMvc, os filtros reais de seguran
 | Usuários | Diretório, perfis, criação administrativa, senhas, exclusão e atribuição validada de papéis globais | `UsuarioControllerTest`, `UsuarioAuthorizationTest` |
 | Inicialização | Contexto da aplicação, catálogo de papéis idempotente, administrador inicial com hash e papel mínimo, preservação de conta existente | `GestorDeProjetosComRetrievaAugmentedGenerationApplicationTests`, `DataInitializerTest` |
 | Swagger | Todas as operações dos controladores REST, descrições, JWT, exemplos, schemas, referências internas, enums, respostas sem corpo e interface pública | `SwaggerControllerTest` |
+| RF08 | Ranking ao criar ou editar, dados atualizados, equipe de destino, persistência, feedback, comportamento sem solicitação, permissões e validação | `RecomendacaoAoSalvarTarefaTest` |
 | IA e RAG | Regras de domínio, isolamento por equipe, alternativas sem provedor, recomendação, feedback, histórico, ingestão com provedor simulado, filtragem de trechos e validação das citações | `IaEAdminControllerTest`, `RagDocumentIntegrationTest` |
 
 Os testes unitários de autorização permanecem independentes de Spring e do banco. O Mockito usa `mock-maker-subclass` porque os doubles atuais não precisam substituir classes finais, evitando a necessidade de anexar um agente à JVM.
