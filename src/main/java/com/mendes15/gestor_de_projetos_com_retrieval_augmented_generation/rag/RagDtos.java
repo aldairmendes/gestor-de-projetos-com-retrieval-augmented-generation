@@ -7,7 +7,11 @@ import java.util.List;
 
 public final class RagDtos {
     private RagDtos() {}
-    public record Consulta(@NotBlank @Size(max=4000) String pergunta) {}
+    public enum Papel { USUARIO, ASSISTENTE }
+    public record Turno(@NotNull Papel papel, @NotBlank @Size(max=4000) String texto) {}
+    public record Consulta(@NotBlank @Size(max=4000) String pergunta, @Size(max=20) List<@NotNull @Valid Turno> historico) {
+        public List<Turno> turnos() { return historico == null ? List.of() : historico; }
+    }
     public record Fonte(String id, String tipo, Long recursoId, String titulo, Integer pagina, String trecho, double similaridade) {}
     public record Resposta(String resposta, List<Fonte> fontes, boolean alternativa, String aviso) {}
     public record Documento(Long id, String nome, String tipo, int trechos, Instant criadoEm) {}

@@ -3,6 +3,7 @@ package com.mendes15.gestor_de_projetos_com_retrieval_augmented_generation.contr
 import com.mendes15.gestor_de_projetos_com_retrieval_augmented_generation.BaseIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
+import static org.hamcrest.Matchers.hasItems;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -30,7 +31,7 @@ class IaEAdminControllerTest extends BaseIntegrationTest {
         mvc.perform(post("/api/ia/consultar").param("projetoId", projeto.getId().toString())
                         .with(as(membro)).contentType("application/json").content(body))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.alternativa").value(true))
-                .andExpect(jsonPath("$.fontes[1].id").value("T" + tarefa.getId()));
+                .andExpect(jsonPath("$.fontes[*].id", hasItems("P" + projeto.getId(), "E" + projeto.getId(), "T" + tarefa.getId())));
     }
 
     @Test void recommendationCanBeAcceptedOnceAndAssignmentIsAudited() throws Exception {

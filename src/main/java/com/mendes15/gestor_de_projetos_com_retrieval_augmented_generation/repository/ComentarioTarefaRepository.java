@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface ComentarioTarefaRepository extends JpaRepository<ComentarioTarefa, Long> {
     List<ComentarioTarefa> findByTarefaIdOrderByIdAsc(Long tarefaId);
+    List<ComentarioTarefa> findByTarefa_Projeto_IdOrderByIdAsc(Long projetoId);
 }
