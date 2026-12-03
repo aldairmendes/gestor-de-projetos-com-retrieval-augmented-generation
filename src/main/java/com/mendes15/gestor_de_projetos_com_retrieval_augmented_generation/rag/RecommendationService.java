@@ -33,6 +33,7 @@ public class RecommendationService {
     private final AccessPolicy access;
     private final RagService rag;
     private final ObjectMapper json;
+    private final ProjectContext context;
 
     @Transactional
     public Recomendacao recommend(Long tarefaId) {
@@ -56,12 +57,13 @@ public class RecommendationService {
                 .sorted(Comparator.comparingDouble(Candidato::pontuacao).reversed().thenComparing(Candidato::usuarioId))
                 .toList();
 
+        var snapshot = context.snapshot(projeto, projectTasks);
         List<Fonte> sources = new ArrayList<>();
-        sources.add(RagService.taskSource(tarefa, 1));
-        sources.add(RagService.overview(projeto, projectTasks));
+        sources.add(context.task(snapshot, tarefa, 1));
+        sources.add(context.overview(snapshot));
         ranking.stream().limit(8).forEach(candidate -> sources.add(new Fonte("U" + candidate.usuarioId(),
-                "PERFIL_ALOCACAO", candidate.usuarioId(), "Dados de alocação", null,
-                "Integrante " + candidate.usuarioId() + ". Pontuação: " + candidate.pontuacao()
+                "PERFIL_ALOCACAO", candidate.usuarioId(), "Dados de alocação de " + snapshot.nome(candidate.usuarioId()), null,
+                "Integrante " + snapshot.nome(candidate.usuarioId()) + ". Pontuação: " + candidate.pontuacao()
                         + "%. " + candidate.justificativa(), 1)));
         rag.lexicalDocuments(projeto.getId(), RagService.taskText(tarefa), 3).forEach(sources::add);
         Resposta context = rag.generate("Explique a adequação dos integrantes mais bem pontuados para esta tarefa.",
@@ -131,7 +133,7 @@ public class RecommendationService {
         double activity = skills.stream().mapToDouble(s ->
                 RagService.similarity(s.getTipoAtividade(), description) * s.getNivel() / 5).max().orElse(0);
         long completed = previous.stream().filter(t -> t.getStatus() == StatusTarefa.CONCLUIDA).count();
-        long open = previous.stream().filter(ProjectInsights::isOpen).count();
+        long open = previous.stream().filter(ProjectContext::isOpen).count();
         Set<Long> completedIds = new HashSet<>(historicalCompletions);
         previous.stream().filter(t -> t.getStatus() == StatusTarefa.CONCLUIDA)
                 .map(Tarefa::getId).forEach(completedIds::add);

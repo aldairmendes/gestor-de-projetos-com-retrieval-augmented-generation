@@ -17,6 +17,8 @@ public class RagProperties {
     private int dimensions = 768;
     private int timeoutSeconds = 30;
     private int topK = 6;
+    private int contextTasks = 60;
+    private int historyTurns = 10;
     private double minimumSimilarity = 0.3;
     private int chunkSize = 1200;
     private int overlap = 150;

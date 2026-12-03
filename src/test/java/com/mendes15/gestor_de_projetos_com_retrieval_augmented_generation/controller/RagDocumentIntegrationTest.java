@@ -40,7 +40,7 @@ class RagDocumentIntegrationTest extends BaseIntegrationTest {
         when(index.search(eq(projeto.getId()), eq(membro.getId()), any(double[].class), eq("teste:2"),
                 anyInt(), anyDouble())).thenReturn(List.of(new VectorIndex.Match(foreignChunk, 0.99),
                 new VectorIndex.Match(ownChunk, 0.95)));
-        when(provider.generate(anyString(), anyString(), anyString())).thenReturn(
+        when(provider.generate(anyString(), anyString(), anyString(), anyList())).thenReturn(
                 new LanguageModel.Generation("Encontrei a política de aprovação.", List.of("D" + ownChunk)),
                 new LanguageModel.Generation("Fonte indevida", List.of("D" + foreignChunk)));
 
@@ -52,7 +52,7 @@ class RagDocumentIntegrationTest extends BaseIntegrationTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.alternativa").value(false))
                 .andExpect(jsonPath("$.fontes[0].id").value("D" + ownChunk));
         verify(provider).generate(anyString(), argThat(context ->
-                context.contains("Política de aprovação") && !context.contains("Conteúdo exclusivo")), anyString());
+                context.contains("Política de aprovação") && !context.contains("Conteúdo exclusivo")), anyString(), anyList());
 
         mvc.perform(post("/api/ia/consultar").param("projetoId", projeto.getId().toString())
                         .with(as(membro)).contentType("application/json").content(query))

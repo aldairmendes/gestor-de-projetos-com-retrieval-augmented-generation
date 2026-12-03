@@ -30,11 +30,11 @@ public class IaController {
     private final RecommendationService recommendations;
 
     @PostMapping("/consultar")
-    @Operation(summary = "Consultar fontes do projeto", description = "Responde com citações de fontes acessíveis à equipe.")
+    @Operation(summary = "Consultar fontes do projeto", description = "Responde com citações de fontes acessíveis à equipe. O campo opcional historico traz as mensagens anteriores da conversa, da mais antiga para a mais recente.")
     public Resposta consult(@RequestParam Long projetoId, @io.swagger.v3.oas.annotations.parameters.RequestBody(content = @Content(
-            mediaType = "application/json", examples = @ExampleObject(value = "{\"pergunta\":\"Quais tarefas estão em andamento?\"}")))
+            mediaType = "application/json", examples = @ExampleObject(value = "{\"pergunta\":\"E dessas, quais estão atrasadas?\",\"historico\":[{\"papel\":\"USUARIO\",\"texto\":\"Quais tarefas estão em andamento?\"},{\"papel\":\"ASSISTENTE\",\"texto\":\"T3 e T5 estão em andamento.\"}]}")))
             @Valid @RequestBody Consulta request) {
-        return rag.answer(projetoId, request.pergunta());
+        return rag.answer(projetoId, request.pergunta(), request.turnos());
     }
 
     @GetMapping("/projetos/{projetoId}/resumo")
