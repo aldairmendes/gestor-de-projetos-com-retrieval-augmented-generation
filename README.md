@@ -13,6 +13,24 @@
 
 Os papéis `MEMBRO` e `ADMINISTRADOR` são criados automaticamente. Todo usuário cadastrado recebe `MEMBRO`, e o JWT inclui o claim `roles`.
 
+Copie `.env.example` para `.env` e preencha os valores. Gere a chave JWT com `openssl rand -base64 32`.
+
+## Docker
+
+O `docker-compose.yaml` sobe o PostgreSQL com pgvector, o backend e o frontend. O frontend é construído a partir da pasta `../gestor-de-projetos-frontend`; use `FRONTEND_PATH` no `.env` se ela estiver em outro lugar.
+
+```bash
+docker compose up -d --build
+```
+
+| Serviço | Endereço padrão | Variável da porta |
+|---|---|---|
+| Frontend (Nginx, encaminha `/api` ao backend) | http://localhost:3000 | `FRONTEND_PORT` |
+| Backend e Swagger (`/swagger-ui.html`) | http://localhost:8080 | `BACKEND_PORT` |
+| PostgreSQL | localhost:`DB_PORT` | `DB_PORT` |
+
+Dentro do Compose o backend usa `DB_HOST=postgres` e a porta 5432, independentemente do `.env`. Para desenvolver sem contêineres da aplicação, suba apenas o banco com `docker compose up -d postgres` e rode `mvn spring-boot:run`.
+
 ## Projetos
 
 | Método | Rota | Descrição |
